@@ -38,12 +38,12 @@ const activeSeo: Record<string, ActiveSeo> = {
   },
   "/karya/tools/extension-download-faktur-otomatis": {
     title: "Download Faktur Pajak Coretax Otomatis", h1: "Download Faktur Pajak Coretax Otomatis",
-    description: "Panduan bookmarklet untuk membantu menjalankan klik download Faktur Pajak Keluaran dan Pajak Masukan secara berurutan.",
+    description: "Pilih dan unduh faktur Coretax secara berurutan, atur jeda, dan rapikan nama PDF dengan Auto Rename.",
     intent: "download faktur pajak Coretax otomatis", relatedHrefs: ["/karya/tools/download-faktur-laptop-kentang", "/karya/pajak/coretax", "/karya/tools/cetak-bupot"],
   },
   "/karya/tools/download-faktur-laptop-kentang": {
     title: "Download Faktur Coretax untuk Laptop Lemot", h1: "Download Faktur Coretax di Laptop Lemot",
-    description: "Panduan bookmarklet Coretax untuk mengatur satu halaman tabel dan satu antrean download ketika laptop responsnya lambat.",
+    description: "Unduh dan rename faktur Coretax secara bertahap dengan bookmarklet dan preset jeda Kentang 8 detik.",
     intent: "download faktur Coretax di laptop lemot", relatedHrefs: ["/karya/tools/extension-download-faktur-otomatis", "/karya/pajak/coretax", "/karya/tools/cetak-bupot"],
   },
   "/karya/tools/download-bukti-potong-otomatis": {

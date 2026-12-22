@@ -25,8 +25,9 @@ export function InvoiceBookmarklet({ laptopKentang = false, kind = "invoice" }: 
   const recordPlural = isWithholdingSlip ? "bukti potong" : "faktur";
   const source = createInvoiceBookmarkletSource(kind);
   const bookmarkletUrl = createInvoiceBookmarkletUrl(kind);
-  const readableCodeSummary = `JavaScript terbaca · jeda ${LAPTOP_KENTANG_DELAY_SECONDS} detik`;
-  const oneLineCodeSummary = `Kode bookmarklet satu baris · jeda ${LAPTOP_KENTANG_DELAY_SECONDS} detik`;
+  const delayDescription = isWithholdingSlip ? `jeda ${LAPTOP_KENTANG_DELAY_SECONDS} detik` : "jeda dapat diatur, awal 3 detik";
+  const readableCodeSummary = `JavaScript terbaca · ${delayDescription}`;
+  const oneLineCodeSummary = `Kode bookmarklet satu baris · ${delayDescription}`;
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -57,7 +58,7 @@ export function InvoiceBookmarklet({ laptopKentang = false, kind = "invoice" }: 
   async function copyBookmarklet() {
     try {
       await navigator.clipboard.writeText(bookmarkletUrl);
-      setNotice(`Bookmarklet dengan jeda ${LAPTOP_KENTANG_DELAY_SECONDS} detik sudah disalin. Buat bookmark baru, lalu tempel kode ke kolom URL/alamat bookmark.`);
+      setNotice(`Bookmarklet (${delayDescription}) sudah disalin. Buat bookmark baru, lalu tempel kode ke kolom URL/alamat bookmark.`);
     } catch {
       setNotice("Browser tidak mengizinkan penyalinan otomatis. Buka Kode bookmarklet satu baris di bawah, lalu salin kodenya secara manual.");
     }
@@ -65,9 +66,9 @@ export function InvoiceBookmarklet({ laptopKentang = false, kind = "invoice" }: 
 
   return (
     <section className={styles.bookmarklet} aria-labelledby="bookmarklet-title">
-      <span className="eyebrow text-delima">ALTERNATIF BOOKMARKLET</span>
+      <span className="eyebrow text-delima">{isWithholdingSlip ? "BOOKMARKLET BUKTI POTONG" : "BOOKMARKLET SMART RENAME"}</span>
       <h2 id="bookmarklet-title">{isWithholdingSlip ? "Bupot Kentang" : <>Simpan di bookmark, jalankan di Coretax{laptopKentang ? " 🥔" : "."}</>}</h2>
-      <p>{laptopKentang ? `Mode Laptop Kentang memakai bookmarklet yang sama dengan mode standar. Jalankan satu antrean pada satu halaman tabel, lalu periksa daftar Download browser sebelum memulai antrean berikutnya. Bookmarklet menunggu ${LAPTOP_KENTANG_DELAY_SECONDS} detik antar klik.` : `Simpan script ini sebagai bookmarklet. Setiap ${recordPlural} diperiksa ulang berdasarkan ${recordLabel} sebelum tombol download dipicu.`}</p>
+      <p>{isWithholdingSlip ? `Simpan script ini sebagai bookmarklet. Setiap ${recordPlural} diperiksa ulang berdasarkan ${recordLabel} sebelum tombol download dipicu.` : "Pilih faktur pada halaman aktif, atur jeda, dan gunakan Auto Rename untuk menyusun nama file. Jeda awal 3 detik; pilih Kentang untuk 8 detik. Periksa hasil di Download browser."}</p>
 
       <div className="button-row">
         <a
@@ -83,7 +84,7 @@ export function InvoiceBookmarklet({ laptopKentang = false, kind = "invoice" }: 
           title={bookmarkletName}
           onClick={(event) => {
             event.preventDefault();
-            setNotice(`Seret tombol ini ke Bookmark Bar. Bookmarklet akan memakai jeda ${LAPTOP_KENTANG_DELAY_SECONDS} detik saat dijalankan.`);
+            setNotice(`Seret tombol ini ke Bookmark Bar. Bookmarklet memakai ${delayDescription}.`);
             setIsDragGuideOpen(true);
           }}
           aria-describedby="bookmarklet-guide"
@@ -91,14 +92,16 @@ export function InvoiceBookmarklet({ laptopKentang = false, kind = "invoice" }: 
         <button type="button" className="btn" onClick={copyBookmarklet}>Salin bookmarklet</button>
       </div>
       <p>Seret tombol <strong>{bookmarkletName}</strong> ke Bookmark Bar untuk menyimpannya.</p>
+      {!isWithholdingSlip && <p>Sudah pernah menyimpan versi lama? Simpan ulang tombol ini agar bookmark memakai versi terbaru.</p>}
       <p className={styles.notice} role="status">{notice}</p>
       <ol id="bookmarklet-guide" className={styles.bookmarkletGuide}>
         <li>Tampilkan Bookmark Bar dengan <strong>Ctrl+Shift+B</strong> (Windows) atau <strong>⌘+Shift+B</strong> (Mac).</li>
         <li>Seret tombol di atas ke Bookmark Bar. Alternatifnya, salin kode lalu buat bookmark bernama <strong>{bookmarkletName}</strong> dan tempel kode ke kolom URL.</li>
         <li>{isWithholdingSlip ? "Login ke Coretax, buka tabel Bukti Potong, dan pastikan dokumen yang tampil siap diunduh." : "Login ke Coretax, buka tabel Pajak Keluaran atau Pajak Masukan, dan pastikan faktur siap diunduh."}</li>
-        <li>Klik bookmark yang disimpan. Periksa ringkasan hasil dan daftar Download browser sebelum menjalankannya lagi.</li>
+        <li>{isWithholdingSlip ? "Klik bookmark yang disimpan. Periksa ringkasan hasil dan daftar Download browser sebelum menjalankannya lagi." : "Klik bookmark, pilih faktur, atur jeda dan nomor awal Auto Rename, lalu mulai. Gunakan Pause atau Stop bila diperlukan."}</li>
       </ol>
       <p className={styles.guideNote}>Bookmarklet hanya memicu klik pada tombol download yang terlihat untuk {recordPlural} di halaman tabel aktif. Tombol yang gagal dipicu tidak diulang otomatis. Periksa daftar Download browser untuk memastikan file berhasil tersimpan dan mencegah dokumen ganda.</p>
+      {!isWithholdingSlip && <p className={styles.guideNote}>Auto Rename menggunakan jenis faktur, nomor urut, tanggal, nama lawan transaksi, nama WP aktif, nomor faktur, dan referensi jika ada. Jika tidak dapat dicocokkan, nama asli dapat dipertahankan. Periksa nama dan hasil unduhan sebelum melanjutkan.</p>}
       <details className={styles.codeDetails}>
         <summary>{readableCodeSummary}</summary>
         <label htmlFor="bookmarklet-readable-code">Gunakan versi ini untuk audit atau perawatan</label>
@@ -121,7 +124,7 @@ export function InvoiceBookmarklet({ laptopKentang = false, kind = "invoice" }: 
           <div className={styles.dragGuideCard}>
             <span className="eyebrow text-delima">SIMPAN BOOKMARKLET</span>
             <h3 id="drag-guide-title">Seret tombol ke Bookmark Bar.</h3>
-            <p>Drag <strong>{bookmarkletName}</strong> ke bar bookmark di atas browser. Jeda yang disimpan: {LAPTOP_KENTANG_DELAY_SECONDS} detik.</p>
+            <p>Drag <strong>{bookmarkletName}</strong> ke bar bookmark di atas browser. Pengaturan: {delayDescription}.</p>
             <button ref={closeGuideButtonRef} className="btn" type="button" onClick={closeDragGuide}>{laptopKentang ? "Mengerti, Kentang" : "Mengerti"}</button>
             <p className={styles.dragGuideShortcut}>Tekan <strong>Escape</strong> untuk menutup.</p>
           </div>

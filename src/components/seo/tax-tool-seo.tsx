@@ -67,17 +67,19 @@ const tools: Record<TaxToolSeoKey, TaxToolContent> = {
   "extension-download-faktur-otomatis": {
     title: "Download Faktur Pajak Coretax Otomatis",
     path: "/karya/tools/extension-download-faktur-otomatis",
-    description: "Panduan bookmarklet untuk membantu menjalankan klik download Faktur Pajak Keluaran dan Pajak Masukan secara berurutan dari tabel Coretax yang sedang dibuka.",
+    description: "Pilih dan unduh faktur Coretax secara berurutan dengan bookmarklet, pengaturan jeda, dan Auto Rename PDF.",
     guideTitle: "Cara download faktur Coretax secara otomatis",
     steps: [
       "Simpan bookmarklet pada Bookmark Bar browser desktop, lalu login ke Coretax.",
       "Buka tabel Pajak Keluaran atau Pajak Masukan dan pastikan nomor faktur serta tombol download terlihat pada halaman aktif.",
-      "Jalankan bookmarklet sekali untuk memicu unduhan berurutan, lalu periksa progres dan daftar Download browser sebelum memproses halaman berikutnya.",
+      "Jalankan bookmarklet, pilih faktur, atur jeda dan Auto Rename, lalu periksa hasil di Download browser.",
     ],
     faqs: [
       { question: "Apakah bookmarklet dapat dipakai untuk Pajak Masukan dan Pajak Keluaran?", answer: "Ya. Jalankan dari tabel Coretax yang sedang aktif setelah nomor faktur dan tombol download terlihat." },
       { question: "Apa yang dilakukan jika browser meminta izin beberapa unduhan?", answer: "Tinjau izin browser terlebih dahulu. Setelah itu, periksa daftar Download untuk memastikan setiap file benar-benar tersimpan." },
       { question: "Mengapa ada faktur yang tidak ikut terunduh?", answer: "Bookmarklet hanya memicu tombol download yang terlihat pada halaman tabel aktif. Periksa baris terkait dan proses halaman berikutnya secara terpisah." },
+      { question: "Mengapa nama PDF tetap asli?", answer: "Nama asli dapat dipertahankan jika identitas WP, data faktur, atau unduhan tidak dapat dicocokkan. Periksa hasil di Download browser." },
+      { question: "Apa yang terjadi jika WP aktif berubah?", answer: "Ketika Auto Rename aktif dan WP telah terverifikasi, antrean dihentikan jika identitas WP berubah. Periksa hasil sebelum melanjutkan." },
     ],
     alternative: {
       href: "/karya/tools/download-faktur-laptop-kentang",
@@ -88,10 +90,11 @@ const tools: Record<TaxToolSeoKey, TaxToolContent> = {
     title: "Download Faktur Coretax untuk Laptop Lemot",
     heading: "Download Faktur Coretax di Laptop Lemot",
     path: "/karya/tools/download-faktur-laptop-kentang",
-    description: "Panduan penggunaan bookmarklet Coretax pada laptop dengan respons lambat, dengan fokus pada satu halaman tabel dan satu antrean download dalam satu waktu.",
+    description: "Unduh dan rename faktur Coretax secara bertahap dengan bookmarklet dan preset jeda Kentang 8 detik.",
     guideTitle: "Panduan bookmarklet saat laptop terasa lambat",
     steps: [
       "Gunakan satu tab Coretax untuk tabel yang sedang diproses. Hindari menjalankan bookmarklet kedua kali sebelum antrean dan daftar Download diperiksa.",
+      "Pilih preset Kentang untuk jeda 8 detik, periksa pilihan faktur dan preview Auto Rename sebelum memulai.",
       "Jika Coretax menyediakan pilihan jumlah baris per halaman, pilih jumlah yang dapat Anda tinjau sekaligus dan jangan mengubahnya ketika antrean download sedang berjalan.",
       "Proses satu halaman tabel sampai selesai. Bila tab tidak merespons, tunggu proses browser selesai dan periksa unduhan terakhir sebelum memuat ulang atau mencoba kembali.",
     ],
@@ -99,6 +102,8 @@ const tools: Record<TaxToolSeoKey, TaxToolContent> = {
       { question: "Apakah mode Laptop Kentang memakai teknologi yang berbeda?", answer: "Tidak. Mode ini menggunakan bookmarklet yang sama dengan mode standar, tetapi panduannya ditujukan untuk mengatur proses secara lebih bertahap pada perangkat yang responsnya lambat." },
       { question: "Bagaimana jika tab Coretax tidak responsif?", answer: "Jangan memulai antrean kedua. Tunggu beberapa saat, periksa daftar Download, lalu verifikasi baris terakhir sebelum memuat ulang tab atau melanjutkan halaman berikutnya." },
       { question: "Apakah jumlah baris per halaman harus diubah?", answer: "Tidak ada angka yang berlaku untuk semua perangkat. Jika pengaturan tersedia di Coretax, pilih jumlah yang masih nyaman untuk Anda tinjau dan selesaikan satu halaman sebelum berpindah." },
+      { question: "Mengapa nama file tetap asli?", answer: "Nama asli dapat dipertahankan jika identitas WP, data faktur, atau unduhan tidak dapat dicocokkan. Periksa hasil di Download browser." },
+      { question: "Apa yang terjadi jika WP aktif berubah?", answer: "Ketika Auto Rename aktif dan WP telah terverifikasi, antrean dihentikan jika identitas WP berubah. Periksa hasil sebelum melanjutkan." },
     ],
     alternative: {
       href: "/karya/tools/extension-download-faktur-otomatis",

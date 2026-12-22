@@ -1,3 +1,5 @@
+import { INVOICE_SMART_RENAME_SOURCE } from "./invoice-smart-rename";
+
 // Standalone JavaScript: no extension APIs, credentials, or external requests.
 export const LAPTOP_KENTANG_DELAY_SECONDS = 2;
 
@@ -26,6 +28,7 @@ export const CORETAX_BOOKMARKLET_CONFIGS: Record<CoretaxBookmarkletKind, Coretax
 };
 
 export function createInvoiceBookmarkletSource(kind: CoretaxBookmarkletKind = "invoice"): string {
+  if (kind === "invoice") return INVOICE_SMART_RENAME_SOURCE;
   const clickDelayMs = LAPTOP_KENTANG_DELAY_SECONDS * 1000;
   const config = CORETAX_BOOKMARKLET_CONFIGS[kind];
 

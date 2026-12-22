@@ -10,26 +10,6 @@ type FakeRow = {
   querySelector: (selector: string) => unknown;
 };
 
-function invoiceRow(invoiceNumber: string, onClick: () => void, visible = true): FakeRow {
-  const label = { textContent: "Nomor Faktur Pajak" };
-  const cell = {
-    textContent: `Nomor Faktur Pajak ${invoiceNumber}`,
-    querySelector: (selector: string) => selector === ".p-column-title" ? label : null,
-  };
-  const button = {
-    isConnected: true,
-    disabled: false,
-    getClientRects: () => visible ? [{}] : [],
-    getAttribute: () => null,
-    click: onClick,
-  };
-
-  return {
-    querySelectorAll: (selector) => selector === "td" ? [cell] : [],
-    querySelector: (selector) => selector === '[id="DownloadButton"]' ? button : null,
-  };
-}
-
 function withholdingSlipRow(withholdingSlipNumber: string, onClick: () => void, visible = true): FakeRow {
   const label = { textContent: "Nomor Pemotongan" };
   const cell = {
@@ -67,18 +47,13 @@ async function runBookmarklet(getRows: () => FakeRow[], kind: "invoice" | "withh
 }
 
 describe("invoice bookmarklet", () => {
-  it("builds an auditable source with the fixed two-second delay", () => {
+  it("includes the new table adapter and smart rename controls", () => {
     const source = createInvoiceBookmarkletSource();
 
-    expect(source).toContain("const CLICK_DELAY_MS = 2000;");
-    expect(source).toContain("RIPITA says");
-    expect(source).toContain("Sedang memproses download.");
-    expect(source).toContain("Hentikan dengan aman");
-    expect(source).toContain("Kalau gagal, kamu coba nabung deh biar Mbak Pus nggak pusing.");
-    expect(source).toContain("window.__ripitaInvoiceDownloadRunning");
-    expect(source).toContain("attemptedInvoiceNumbers");
-    expect(source).toContain("getInvoiceNumber(row)");
-    expect(source).toContain("TABLE_SELECTOR + ' tbody tr'");
+    expect(source).toContain('Ekspor ke PDF');
+    expect(source).toContain('Auto Rename');
+    expect(source).toContain('WP aktif berubah');
+    expect(() => new Function(source)).not.toThrow();
   });
 
   it("encodes the readable source as a single-line bookmarklet", () => {
@@ -87,7 +62,21 @@ describe("invoice bookmarklet", () => {
     expect(url.startsWith("javascript:")).toBe(true);
     expect(url).not.toContain("\n");
     expect(decodeURIComponent(url.slice("javascript:".length))).toBe(createInvoiceBookmarkletSource());
-    expect(decodeURIComponent(INVOICE_BOOKMARKLET_URL.slice("javascript:".length))).toContain("const CLICK_DELAY_MS = 2000;");
+    expect(decodeURIComponent(INVOICE_BOOKMARKLET_URL.slice("javascript:".length))).toContain("Auto Rename");
+  });
+
+  it("formats FPK and FPM filenames and rejects incomplete metadata", () => {
+    const source = createInvoiceBookmarkletSource();
+    const start = source.indexOf("const RipitaRename=");
+    const end = source.indexOf("\n(function(){", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const rename = new Function(`${source.slice(start, end)}; return RipitaRename;`)();
+    const wp = { name: "WP Contoh", id: "1234567890123456" };
+    const row = { number: "1234567890123456", date: "22/12/2026", buyer: "Pembeli PT", seller: "", kind: "FPK", reference: "INV-1" };
+    expect(rename.filename(row, wp, 1)).toBe("FPK001_20261222_PEMBELI PT_(WP CONTOH)_1234567890123456_INV 1.pdf");
+    expect(rename.filename({ ...row, kind: "FPM", buyer: "", seller: "Penjual" }, wp, 2)).toContain("FPM002_20261222_PENJUAL_");
+    expect(rename.filename({ ...row, date: "31/02/2026" }, wp, 1)).toBeNull();
   });
 
   it("configures bukti potong for the Coretax table wrapper and Nomor Pemotongan", () => {
@@ -99,32 +88,6 @@ describe("invoice bookmarklet", () => {
     expect(source).toContain('const CLICK_DELAY_MS = 2000;');
     expect(source).toContain('[id="DownloadButton"]');
     expect(decodeURIComponent(url.slice("javascript:".length))).toBe(source);
-  });
-
-  it("rechecks rerendered rows and clicks each invoice number only once", async () => {
-    const clicked: string[] = [];
-    let rows: FakeRow[] = [];
-    const clickFirst = () => {
-      clicked.push("001");
-      rows = [invoiceRow("001", () => clicked.push("duplicate")), invoiceRow("002", () => clicked.push("002"))];
-    };
-    rows = [invoiceRow("001", clickFirst)];
-
-    const result = await runBookmarklet(() => rows);
-
-    expect(clicked).toEqual(["001", "002"]);
-    expect(result.alerts.at(-1)).toContain("Tombol dipicu: 2");
-    expect(result.windowLike.__ripitaInvoiceDownloadRunning).toBeUndefined();
-  });
-
-  it("does not retry a button that throws during its click", async () => {
-    const clicked: string[] = [];
-    const rows = [invoiceRow("001", () => { clicked.push("001"); throw new Error("blocked"); })];
-
-    const result = await runBookmarklet(() => rows);
-
-    expect(clicked).toEqual(["001"]);
-    expect(result.alerts.at(-1)).toContain("Gagal dipicu: 1");
   });
 
   it("rechecks rerendered bukti potong rows and clicks each Nomor Pemotongan once", async () => {
